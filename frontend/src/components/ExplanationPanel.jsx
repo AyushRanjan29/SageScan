@@ -1,4 +1,3 @@
-import React from "react";
 import { LuMessageSquareCode } from "react-icons/lu";
 import MarkdownPreview from "@uiw/react-markdown-preview";
 

@@ -1,7 +1,6 @@
-import React from "react";
 import { MdOutlineSecurity } from "react-icons/md";
 
-const SecurityAudit = ({ metrics = [] }) => {
+const SecurityAudit = ({ metrics = [], findings = [] }) => {
   return (
     <div
       className="
@@ -48,6 +47,19 @@ const SecurityAudit = ({ metrics = [] }) => {
           </div>
         ))}
       </div>
+      {findings.length > 0 && <div className="mt-3 space-y-2">
+        {findings.map((finding, index) => <div key={`${finding.title}-${index}`} className="border-t border-[#242c36] pt-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[12px] font-semibold text-slate-300">{finding.title}</span>
+            <span className="text-[10px] uppercase text-[#ef8a7e]">{finding.severity}</span>
+            {finding.line && <span className="text-[10px] text-slate-500">Line {finding.line}</span>}
+          </div>
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{finding.description}</p>
+          {finding.impact && <p className="mt-1 text-[11px] text-slate-500">Impact: {finding.impact}</p>}
+          {finding.recommendation && <p className="mt-1 text-[11px] text-slate-400">Mitigation: {finding.recommendation}</p>}
+          {finding.confidence === "context-dependent" && <p className="mt-1 text-[10px] text-slate-500">Requires additional context</p>}
+        </div>)}
+      </div>}
     </div>
   );
 };

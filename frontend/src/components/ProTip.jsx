@@ -1,4 +1,3 @@
-import React from "react";
 import { FaRegLightbulb } from "react-icons/fa";
 
 const ProTip = ({ text }) => {

@@ -288,12 +288,12 @@ select:focus-visible {
 
 .theme-light .Toastify__toast {
   background: #ffffff !important;
-  color: white !important;
+  color: #252a31 !important;
   border-color: #d6dbe1;
 }
 
 .theme-light .Toastify__toast-body {
-  color: #ffffff !important;
+  color: #303740 !important;
 }
 
 .theme-light .Toastify__close-button {
@@ -305,7 +305,7 @@ select:focus-visible {
 }
 
 .theme-light .Toastify__toast-theme--light .Toastify__toast-body {
-  color: #ffffff !important;
+  color: #303740 !important;
 }
 
 /* Markdown */

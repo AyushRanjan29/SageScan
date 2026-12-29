@@ -1,4 +1,3 @@
-import React from "react";
 import { GoCodeReview } from "react-icons/go";
 
 const EmptyState = () => {

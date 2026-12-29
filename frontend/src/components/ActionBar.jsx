@@ -1,22 +1,15 @@
-import React from "react";
-
-import {
-  AiOutlineThunderbolt,
-  AiOutlineDownload,
-} from "react-icons/ai";
+import { AiOutlineDownload } from "react-icons/ai";
 
 import {
   FiCopy,
 } from "react-icons/fi";
 
-import { ClipLoader } from "react-spinners";
 
 
 const ActionBar = ({
-  onAnalyze,
   onDownload,
   onCopy,
-  loading,
+  onDownloadReport,
 }) => {
 
   return (
@@ -86,6 +79,7 @@ const ActionBar = ({
         Copy Report
 
       </button>
+      <button onClick={onDownloadReport} className="h-[29px] px-3 rounded-md border border-[#303947] bg-[#1b212a] text-slate-300 text-[12px]">Download Report</button>
 
     </div>
   );

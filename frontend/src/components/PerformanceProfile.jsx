@@ -1,10 +1,11 @@
-import React from "react";
 
 const PerformanceProfile = ({
   timeComplexity,
   spaceComplexity,
   bottleneck,
   bottleneckScore = 0,
+  complexityReasoning = "",
+  bottlenecks = [],
 }) => {
   return (
     <div
@@ -55,6 +56,15 @@ const PerformanceProfile = ({
 
         <p className="text-[11px] text-slate-500 mt-2 truncate">{bottleneck}</p>
       </div>
+      {complexityReasoning && <p className="mt-2 text-[11px] leading-relaxed text-slate-500">{complexityReasoning}</p>}
+      {bottlenecks.length > 0 && <div className="mt-3 space-y-2">
+        {bottlenecks.map((item, index) => <div key={`${item.location || "bottleneck"}-${index}`} className="border-t border-[#242c36] pt-2 text-[11px]">
+          <p className="text-slate-300">{item.location || "Bottleneck"}: {item.description}</p>
+          {item.reason && <p className="mt-1 text-slate-500">{item.reason}</p>}
+          {item.impact && <p className="mt-1 text-slate-500">Impact: {item.impact}</p>}
+          {item.recommendation && <p className="mt-1 text-slate-400">Recommendation: {item.recommendation}</p>}
+        </div>)}
+      </div>}
     </div>
   );
 };

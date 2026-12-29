@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5000/api";
+const API_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 
 const request = async (endpoint, data) => {
     const response = await fetch(`${API_URL}${endpoint}`, {
@@ -9,10 +9,11 @@ const request = async (endpoint, data) => {
     body: JSON.stringify(data)
     });
 
-    const result = await response.json();
+    let result;
+    try { result = await response.json(); } catch { result = {}; }
 
     if (!response.ok) {
-    throw new Error(result.message || "Something went wrong");
+    throw new Error(result.message || `Request failed (${response.status})`);
     }
 
     return result;

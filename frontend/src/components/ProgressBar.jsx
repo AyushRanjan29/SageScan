@@ -1,4 +1,3 @@
-import React from "react";
 
 const ProgressBar = ({ name, score = 0 }) => {
   let color = "#ef5350";

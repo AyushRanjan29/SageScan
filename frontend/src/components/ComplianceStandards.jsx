@@ -1,4 +1,3 @@
-import React from "react";
 import { FiXCircle } from "react-icons/fi";
 import { SiTicktick } from "react-icons/si";
 

@@ -1,4 +1,3 @@
-import React from "react";
 import { IoMdSettings } from "react-icons/io";
 import { RiSearchAiLine } from "react-icons/ri";
 import { FiSun, FiMoon } from "react-icons/fi";

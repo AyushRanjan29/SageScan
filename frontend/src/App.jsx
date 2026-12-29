@@ -1,4 +1,4 @@
-  import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
   import "./App.css";
   import Navbar from "./components/Navbar";
   import CodeEditor from "./components/CodeEditor";
@@ -11,6 +11,7 @@
   import ComplianceStandards from "./components/ComplianceStandards";
   import ProTip from "./components/ProTip";
   import ExplanationPanel from "./components/ExplanationPanel";
+  import FixSummary from "./components/FixSummary";
 
   import { analyzeCode, explainCode, fixCode } from "./api";
 
@@ -46,6 +47,7 @@
     const [screen, setScreen] = useState("empty");
     const [data, setData] = useState(null);
     const [explainData, setExplainData] = useState("");
+    const [fixData, setFixData] = useState(null);
     const [analyzeLoading, setAnalyzeLoading] = useState(false);
     const [explainLoading, setExplainLoading] = useState(false);
     const [fixLoading, setFixLoading] = useState(false);
@@ -81,6 +83,9 @@
 
         const result =
           typeof response === "string" ? JSON.parse(response) : response;
+        if (!result || typeof result !== "object" || !Number.isFinite(Number(result.overallScore))) throw new Error("The analysis response was incomplete");
+        result.critical = Array.isArray(result.critical) ? result.critical : [];
+        result.warnings = Array.isArray(result.warnings) ? result.warnings : [];
 
         setData(result);
 
@@ -111,6 +116,7 @@
 
         const response = await explainCode(code, language);
 
+        if (!response || typeof response.explanation !== "string" || !response.explanation.trim()) throw new Error("The explanation response was empty");
         setExplainData(response.explanation);
 
         setScreen("explain");
@@ -140,7 +146,17 @@
 
         const response = await fixCode(code, language);
 
-        setCode(response.fixedCode);
+        const fixedCode = typeof response === "string" ? response : response?.fixedCode;
+        if (typeof fixedCode !== "string" || !fixedCode.trim()) throw new Error("The fix response did not contain code");
+        setCode(fixedCode);
+        setFixData({
+          changes: Array.isArray(response?.changes) ? response.changes : [],
+          limitations: Array.isArray(response?.limitations) ? response.limitations : [],
+          verification: response?.verification && typeof response.verification === "object"
+            ? response.verification
+            : { performed: false, details: "Code was not compiled or executed." },
+        });
+        setScreen("fix");
 
         toast.success("Code fixed!!!");
       } catch (error) {
@@ -199,6 +215,12 @@
 
   Bottleneck:
   ${data.performanceProfile?.bottleneck || "N/A"}
+
+  SECURITY AUDIT
+  ${data.securityAudit?.metrics?.map((item) => `${item.name}: ${item.value}`).join("\n") || "N/A"}
+
+  COMPLIANCE STANDARDS
+  ${data.complianceStandards?.map((item) => `${item.name}: ${item.check}`).join("\n") || "N/A"}
 
   PRO TIP
   ${data.proTip || "N/A"}
@@ -262,9 +284,15 @@
 
       link.click();
 
-      document.body.removeChild(link);
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
 
-      URL.revokeObjectURL(url);
+    const handleDownloadReport = () => {
+      if (!data) { toast.error("Analyze the code first"); return; }
+      const report = `SAGESCAN CODE REVIEW\n====================\n\nOverall Score: ${data.overallScore}/100\n\nSUMMARY\n${data.summary || "N/A"}\n\nCRITICAL ISSUES\n${data.critical?.map((item, i) => `${i + 1}. ${item.title || "Issue"}\n${item.description || ""}`).join("\n\n") || "None"}\n\nWARNINGS\n${data.warnings?.map((item, i) => `${i + 1}. ${item.title || "Warning"}${item.line ? ` (line ${item.line})` : ""}`).join("\n") || "None"}\n\nPERFORMANCE\nTime Complexity: ${data.performanceProfile?.timeComplexity || "N/A"}\nSpace Complexity: ${data.performanceProfile?.spaceComplexity || "N/A"}\nBottleneck: ${data.performanceProfile?.bottleneck || "N/A"}\n\nSECURITY AUDIT\n${data.securityAudit?.metrics?.map(m => `${m.name}: ${m.value}`).join("\n") || "N/A"}\n\nCOMPLIANCE STANDARDS\n${data.complianceStandards?.map(s => `${s.name}: ${s.check}`).join("\n") || "N/A"}\n\nPRO TIP\n${data.proTip || "N/A"}`;
+      const url = URL.createObjectURL(new Blob([report], { type: "text/plain;charset=utf-8" }));
+      const link = document.createElement("a"); link.href = url; link.download = "sagescan-report.txt"; document.body.appendChild(link); link.click(); link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
 
     /* =======================================================
@@ -424,7 +452,10 @@
                   ------------------------------------------ */}
 
                   {data.securityAudit?.metrics?.length > 0 && (
-                    <SecurityAudit metrics={data.securityAudit.metrics} />
+                    <SecurityAudit metrics={data.securityAudit.metrics} findings={data.securityAudit.findings || []} />
+                  )}
+                  {!data.securityAudit?.metrics?.length && data.securityAudit?.findings?.length > 0 && (
+                    <SecurityAudit findings={data.securityAudit.findings} />
                   )}
 
                   {/* -----------------------------------------
@@ -441,10 +472,27 @@
 
                   {data.proTip && <ProTip text={data.proTip} />}
 
+                  {(data.recommendations?.length > 0 || data.suggestedTests?.length > 0) && (
+                    <section className="rounded-md border border-[#29313d] bg-[#151a21] p-3 space-y-3">
+                      {data.recommendations?.length > 0 && <div>
+                        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Recommendations</h3>
+                        <ul className="mt-2 space-y-2">{data.recommendations.map((item, index) => <li key={`${item.title}-${index}`} className="text-[12px] text-slate-400">
+                          <span className="font-medium text-slate-300">{item.title}</span>{item.category ? <span className="ml-2 text-[10px] uppercase text-slate-500">{item.category}</span> : null}
+                          <p className="mt-0.5">{item.description}</p>
+                        </li>)}</ul>
+                      </div>}
+                      {data.suggestedTests?.length > 0 && <div>
+                        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Suggested Tests and Edge Cases</h3>
+                        <ul className="mt-2 list-disc space-y-1 pl-5 text-[12px] text-slate-400">{data.suggestedTests.map((item, index) => <li key={`${item.case}-${index}`}><span className="text-slate-300">{item.case}</span> — {item.reason}</li>)}</ul>
+                      </div>}
+                    </section>
+                  )}
+
                   <ActionBar
                     onAnalyze={handleAnalyze}
                     onDownload={handleDownloadCode}
                     onCopy={handleCopyReport}
+                    onDownloadReport={handleDownloadReport}
                     loading={analyzeLoading}
                   />
                 </div>
@@ -455,6 +503,7 @@
               ============================================= */}
 
               {screen === "explain" && <ExplanationPanel content={explainData} />}
+              {screen === "fix" && fixData && <FixSummary data={fixData} />}
               <ToastContainer />
             </div>
           </div>

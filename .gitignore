@@ -36,3 +36,8 @@ build/
 
 # OS files
 Thumbs.db
+
+# Other files
+FUNCTIONAL_AUDIT.md
+PROMPT_IMPROVEMENTS.md
+sagescan-report.txt

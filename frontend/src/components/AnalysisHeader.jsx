@@ -1,4 +1,3 @@
-import React from "react";
 import { FiCopy, FiFileText } from "react-icons/fi";
 import { BsStars } from "react-icons/bs";
 import ScoreCircle from "./ScoreCircle";
@@ -88,6 +87,12 @@ const AnalysisHeader = ({ data, onCopy }) => {
             {data.summary}
           </p>
         </div>
+      )}
+      {data.scoreRationale && (
+        <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+          <span className="font-semibold text-slate-400">Score rationale: </span>
+          {data.scoreRationale}
+        </p>
       )}
     </div>
   );

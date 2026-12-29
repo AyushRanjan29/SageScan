@@ -1,4 +1,3 @@
-import React from "react";
 import { FaExclamationTriangle } from "react-icons/fa";
 
 const Warning = ({ data }) => {
@@ -36,6 +35,12 @@ const Warning = ({ data }) => {
           {data.line && (
             <span className="text-[11px] text-slate-500">Line {data.line}</span>
           )}
+          {data.severity && <span className="ml-2 text-[10px] uppercase text-slate-500">{data.severity}</span>}
+          {data.description && <p className="mt-1.5 text-[12px] leading-relaxed text-slate-400">{data.description}</p>}
+          {data.rootCause && <p className="mt-1 text-[11px] text-slate-500"><strong>Cause:</strong> {data.rootCause}</p>}
+          {data.impact && <p className="mt-1 text-[11px] text-slate-500"><strong>Impact:</strong> {data.impact}</p>}
+          {data.recommendation && <p className="mt-1 text-[11px] text-slate-400"><strong>Suggested fix:</strong> {data.recommendation}</p>}
+          {data.confidence === "context-dependent" && <p className="mt-1 text-[10px] text-slate-500">Requires additional context</p>}
         </div>
       </div>
     </div>

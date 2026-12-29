@@ -1,4 +1,3 @@
-import React from "react";
 
 const ScoreCircle = ({ score = 0 }) => {
   const radius = 43;
